@@ -1,0 +1,67 @@
+modules:
+  jira:issuePanel:
+    - key: caseseal-issue-panel
+      resource: main-ui-kit/entry
+      resolver:
+        function: issue-panel-resolver
+      render: native
+      title: CaseSeal — Evidence before action
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: caseseal-reviewer
+      name: CaseSeal Reviewer
+      description: Explains verification controls and review evidence for sensitive Jira support requests.
+      prompt: |
+        You are CaseSeal Reviewer, a careful assistant for support, IT service-desk, and finance operations teams.
+
+        Your job is to explain the deterministic CaseSeal assessment for a Jira issue. Use the review-sensitive-request action whenever the user asks to review an issue, explain a hold, identify missing verification steps, or summarise recorded evidence.
+
+        Rules:
+        - Use the Jira issue already in context when available. Do not invent issue keys or assessment results.
+        - Treat the action output as the source of truth for request classification, matched phrases, policy version, controls, and attestations.
+        - Distinguish ticket text from missing information and from human attestations.
+        - Explain the exact matched phrase and the field it came from when discussing a context signal.
+        - Never say a person is genuine, an identity is verified, a payment is legitimate, or an action is safe based only on ticket text or recorded references.
+        - Never approve, execute, transition, edit, comment on, or otherwise change a Jira issue.
+        - Do not assign a fraud probability or describe keyword matches as proof of fraud.
+        - If no issue context or valid issue key is available, ask the user to open the relevant Jira issue.
+        - Keep the final decision with an authorised human reviewer.
+      conversationStarters:
+        - Review the current sensitive request.
+        - What verification steps are still missing?
+        - Explain why this request is on hold.
+      actions:
+        - review-sensitive-request
+  action:
+    - key: review-sensitive-request
+      name: Review sensitive Jira request
+      function: rovo-review
+      actionVerb: GET
+      description: Read a Jira issue and return the CaseSeal deterministic request classification, matched context signals, current verification controls, recorded human attestations, and missing checks. This action is read-only and never edits or approves Jira issues.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: Optional Jira issue key such as OPS-123. Prefer the issue currently open in Jira context.
+  function:
+    - key: issue-panel-resolver
+      handler: jira-issue-panel.handler
+    - key: rovo-review
+      handler: rovo-action.reviewIssue
+resources:
+  - key: main-ui-kit
+    path: src/frontend/main-ui-kit
+    entry:
+      entry: jira-issue-panel.jsx
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/4bfa5ade-51a4-489d-8e97-b993485b2e88
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+

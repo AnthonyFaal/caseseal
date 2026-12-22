@@ -1,0 +1,9 @@
+node_modules/
+.idea/
+
+/.forge/
+coverage/
+.env
+.env.*
+!.env.example
+*.log

@@ -1,0 +1,23 @@
+{
+  "name": "caseseal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Evidence-backed verification guardrails for sensitive Jira service requests.",
+  "scripts": {
+    "test": "node --test src/engine/*.test.mjs",
+    "forge:lint": "forge lint",
+    "forge:deploy": "forge deploy --non-interactive --e development"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "^7.5.1",
+    "@forge/kvs": "^2.1.5",
+    "@forge/react": "^12.6.2",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.2.0"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}
